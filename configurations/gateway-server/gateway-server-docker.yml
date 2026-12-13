@@ -19,3 +19,4 @@ spring:
               filters:
                 - RewritePath=/profile/api/v1/(?<path>.*), /api/v1/$\{path}
                 - JwtValidation
+
