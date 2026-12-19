@@ -1,0 +1,9 @@
+﻿Репозиторий,Issue,Задача,Статус GitHub,Создано UTC,Закрыто UTC,"Создание → закрытие, с (не Cycle Time)",Источник
+backend,10,Настроить маршруты API Gateway в Docker,closed,2026-12-13T20:39:41Z,2026-12-13T20:53:40Z,839,https://github.com/Digital-Hustle/hackathon-spring-2026-backend/issues/10
+backend,11,Завершить RAG-чат и жизненный цикл документов,closed,2026-12-13T20:39:42Z,2026-12-13T20:53:43Z,841,https://github.com/Digital-Hustle/hackathon-spring-2026-backend/issues/11
+frontend,4,Добавить проверки web-клиента в GitHub Actions,closed,2026-12-14T19:28:32Z,2026-12-14T20:09:59Z,2487,https://github.com/Digital-Hustle/hackathon-spring-2026-frontend/issues/4
+frontend,5,Подключить интерфейсы источников и AI-чата к локальному API,closed,2026-12-14T19:28:40Z,2026-12-14T20:10:02Z,2482,https://github.com/Digital-Hustle/hackathon-spring-2026-frontend/issues/5
+frontend,6,"Довести интерфейсы workspace, заметок и аудио до демонстрации",closed,2026-12-14T19:28:42Z,2026-12-14T20:10:05Z,2483,https://github.com/Digital-Hustle/hackathon-spring-2026-frontend/issues/6
+frontend,11,[BUG-01] При истечении сессии пользователь не видит сообщения о её завершении,open,2026-12-15T13:44:01Z,,,https://github.com/Digital-Hustle/hackathon-spring-2026-frontend/issues/11
+frontend,12,[BUG-02] Токены доступа и refresh хранятся в localStorage без защиты от XSS,open,2026-12-15T13:44:03Z,,,https://github.com/Digital-Hustle/hackathon-spring-2026-frontend/issues/12
+frontend,13,[BUG-03] Для чужого несуществующего профиля открывается форма создания профиля,open,2026-12-15T13:44:05Z,,,https://github.com/Digital-Hustle/hackathon-spring-2026-frontend/issues/13
