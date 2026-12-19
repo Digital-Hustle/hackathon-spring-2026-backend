@@ -15,7 +15,7 @@
 | 7 | Назначение ответственности | [RACI](labs/lr07/LR07-RACI.xlsx) |
 | 8 | Реестр рисков и меры | [DOCX](labs/lr08/LR08-risk-register.docx) |
 | 9 | Освоенный объём и ограничения данных | [Отчёт](labs/lr09/LR09-EVM.docx) · [расчёт](labs/lr09/LR09-EVM.xlsx) |
-| 10 | Цель итерации и Sprint Backlog | [Сводный отчёт №10–14](labs/lr10-14/ObCIdian_LR10-14.docx) · [PDF](labs/lr10-14/ObCIdian_LR10-14.pdf) |
+| 10 | Цель итерации и Sprint Backlog | [Сводный отчёт №10–14](labs/lr10-14/ObCIdian_LR10-14.docx) · [PDF](labs/lr10-14/ObCIdian_LR10-14.pdf) · [Расчёты XLSX](labs/lr10-14/ObCIdian_LR10-14_Calculations.xlsx) |
 | 11 | WIP, Lead/Cycle Time и CFD | [Пять подтверждённых цепочек](evidence/project-linked-issue-cycle-sample.csv) · [частичный CFD](evidence/project-linked-issue-cfd.png) |
 | 12 | DoD, приёмочные сценарии и дефекты | [Сводный отчёт №10–14](labs/lr10-14/ObCIdian_LR10-14.pdf) · [замер QA](evidence/qa-p95-methodology.md) |
 | 13 | Коммуникации, статус, Review и ADR | [Сводный отчёт №10–14](labs/lr10-14/ObCIdian_LR10-14.pdf) |
