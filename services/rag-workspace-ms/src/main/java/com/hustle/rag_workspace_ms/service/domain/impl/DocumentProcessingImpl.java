@@ -12,12 +12,14 @@ import com.hustle.rag_workspace_ms.utils.FileParser;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.FilenameUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
@@ -49,13 +51,16 @@ public class DocumentProcessingImpl implements DocumentProcessing {
         DocumentMeta documentMeta = DocumentMetaFactory.newProcessingPhotoMetaInfo(workspaceId, document);
         DocumentMeta createdDocumentMeta = documentMetaService.create(documentMeta);
 
-        asyncDocumentProcessor.processDocument(workspaceId, createdDocumentMeta, document);
-
-        String minioKey = "%s.%s".formatted(
-                createdDocumentMeta.getId(), FilenameUtils.getExtension(document.getOriginalFilename())
-        ); // TODO вообще это нужно в хелпер
-
+        String minioKey = storageKey(createdDocumentMeta);
         documentService.save(minioKey, document);
+        // Request-backed multipart storage is only valid on the request thread.
+        // Read the archived object only after its database metadata commits.
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                asyncDocumentProcessor.processDocument(workspaceId, createdDocumentMeta, minioKey);
+            }
+        });
 
         return createdDocumentMeta;
     }
@@ -66,7 +71,7 @@ public class DocumentProcessingImpl implements DocumentProcessing {
         List<DocumentMeta> documentsMeta = documentMetaService.getAllByOwnerId(workspaceId);
         Map<String, DocumentMeta> keyToDocumentMap = documentsMeta.stream()
                 .collect(Collectors.toMap(
-                        doc -> "%s.%s".formatted(doc.getId(), doc.getExtension().toString().toLowerCase()),
+                        this::storageKey,
                         Function.identity()
                 ));
 
@@ -78,6 +83,10 @@ public class DocumentProcessingImpl implements DocumentProcessing {
                     return getDocumentText(minioKey, documentMeta);
                 })
                 .toList();
+    }
+
+    private String storageKey(DocumentMeta metadata) {
+        return "%s.%s".formatted(metadata.getId(), metadata.getExtension().name().toLowerCase(Locale.ROOT));
     }
 
     private DocumentText getDocumentText(String minioKey, DocumentMeta documentMeta) {

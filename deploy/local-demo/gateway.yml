@@ -1,0 +1,26 @@
+server:
+  address: 127.0.0.1
+  port: 18080
+spring:
+  application:
+    name: gateway-server
+  cloud:
+    config:
+      enabled: false
+      import-check.enabled: false
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: local-auth
+              uri: http://127.0.0.1:15002
+              predicates:
+                - Path=/auth/api/v1/auth/**
+              filters:
+                - StripPrefix=1
+            - id: local-workspace
+              uri: http://127.0.0.1:14002
+              predicates:
+                - Path=/workspace/api/v1/workspaces,/workspace/api/v1/workspaces/**
+              filters:
+                - StripPrefix=1

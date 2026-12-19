@@ -19,7 +19,7 @@ spring:
           profile-separator: '/'
           skip-ssl-validation: true
           authentication: TOKEN
-          token: myroot
+          token: ${VAULT_TOKEN}
           order: 2
 
 server:

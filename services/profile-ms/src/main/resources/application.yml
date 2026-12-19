@@ -11,6 +11,6 @@ spring:
 
 minio:
   endpoint: http://localhost:9000
-  access-key: admin
-  secret-key: root1234
+  access-key: ${MINIO_USERNAME}
+  secret-key: ${MINIO_KEY}
   bucket-name: profile-ms

@@ -21,11 +21,10 @@ public class RagService {
     private final LlmService llmService;
 
     public RagQueryResponse query(RagQueryRequest request) {
-        log.info("RAG query for workspace: {}, question: {}", 
-                 request.workspaceId(), request.question());
-        
+        log.debug("RAG query for workspace: {}", request.workspaceId());
+
         float[] queryVector = embeddingModel.embed(request.question());
-        
+
         List<SearchResult> searchResults = vectorSearchService.search(
                 request.workspaceId(),
                 queryVector,
@@ -36,7 +35,7 @@ public class RagService {
                 request.question(),
                 searchResults
         );
-        
+
         return new RagQueryResponse(
                 answer,
                 searchResults,

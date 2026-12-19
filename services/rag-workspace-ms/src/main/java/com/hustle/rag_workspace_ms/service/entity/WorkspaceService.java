@@ -8,13 +8,13 @@ import java.util.UUID;
 
 public interface WorkspaceService {
 
-    Page<Workspace> getAll(Pageable pageable);
+    Page<Workspace> getAll(UUID ownerId, Pageable pageable);
 
-    Workspace getById(UUID id);
+    Workspace getById(UUID id, UUID ownerId);
 
-    Workspace createDefault();
+    Workspace createDefault(UUID ownerId);
 
-    Workspace update(UUID id, Workspace workspace);
+    Workspace update(UUID id, UUID ownerId, Workspace workspace);
 
-    void updateFavourite(UUID id, Boolean isFavourite);
+    void updateFavourite(UUID id, UUID ownerId, Boolean isFavourite);
 }

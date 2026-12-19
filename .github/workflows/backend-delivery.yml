@@ -1,0 +1,138 @@
+name: Backend CI and delivery
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, 'codex/obcidian-ci-cd', 'codex/obcidian-ci-cd-fix']
+    tags: ['backend-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Backend checks and package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      revision: ${{ steps.revision.outputs.commit }}
+    env:
+
+      CI_DB_PORT: '5432'
+      CI_DB_USER: postgres
+      # This job-local service credential is neither a repository secret nor a production credential.
+      CI_DB_PASSWORD: obcidian_isolated_ci
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.2-pg17@sha256:e04af45eb526378554a24ed05b37d9ea56fd623feca9adf264d4f47d875c9a93
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: obcidian_isolated_ci
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 4s
+          --health-retries 12
+    steps:
+      - name: Checkout the application revision
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+      - name: Record actual Git commit (including annotated tags)
+        id: revision
+        run: printf 'commit=%s\n' "$(git rev-parse --verify HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Checkout the public exception starter at its tested revision
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          repository: Digital-Hustle/exception-starter
+          ref: 4450f554f0f6207183392d19a3c7cc1f18443fe6
+          path: .ci-dependencies/exception-starter
+          persist-credentials: false
+      - name: Set up Java 21
+        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v5.0.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Gradle 9.3.0
+        uses: gradle/actions/setup-gradle@017a9effdb900e5b5b2fddfb590a105619dca3c3 # v4.4.2
+        with:
+          gradle-version: '9.3.0'
+          cache-disabled: true
+          dependency-graph: disabled
+      - name: Prepare disposable PostgreSQL and pgvector
+        env:
+          PGPASSWORD: ${{ env.CI_DB_PASSWORD }}
+        run: psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -p "$CI_DB_PORT" -U "$CI_DB_USER" -d postgres -f .github/ci/backend-db.sql
+      - name: Build Spring JARs and run required tests
+        run: bash .github/ci/backend-build.sh .ci-dependencies/exception-starter
+      - name: Bundle verified JARs and SHA-256 manifest
+        run: bash .github/ci/bundle-backend.sh
+      - name: Upload immutable delivery artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: obcidian-backend-${{ steps.revision.outputs.commit }}
+          path: .ci-dist/obcidian-backend-*
+          include-hidden-files: true
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+      - name: Upload test results even when a check fails
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: backend-test-evidence-${{ steps.revision.outputs.commit }}
+          path: services/*/build/test-results/test/TEST-*.xml
+          if-no-files-found: warn
+          retention-days: 7
+
+  release-draft:
+    name: Stage backend draft release
+    needs: verify
+    if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'backend-v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: backend-release
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout source metadata
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require strict version tag from main history
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          VERIFIED_COMMIT: ${{ needs.verify.outputs.revision }}
+        run: |
+          set -Eeuo pipefail
+          [[ "$RELEASE_TAG" =~ ^backend-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$VERIFIED_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse "refs/tags/${RELEASE_TAG}^{commit}")" = "$VERIFIED_COMMIT"
+          git merge-base --is-ancestor "$VERIFIED_COMMIT" refs/remotes/origin/main
+      - name: Download this run's immutable artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: obcidian-backend-${{ needs.verify.outputs.revision }}
+          path: delivery
+      - name: Stage a draft only, without modifying an existing release
+        working-directory: delivery
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          VERIFIED_COMMIT: ${{ needs.verify.outputs.revision }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -Eeuo pipefail
+          package="obcidian-backend-${VERIFIED_COMMIT}.tar.gz"
+          sha256sum --strict -c "$package.sha256"
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to replace assets.' >&2
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" "$package" "$package.sha256" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "ObCIdian backend ${RELEASE_TAG#backend-}" \
+            --notes "Verified backend build from ${VERIFIED_COMMIT}. Draft for manual review; no production deployment occurred."

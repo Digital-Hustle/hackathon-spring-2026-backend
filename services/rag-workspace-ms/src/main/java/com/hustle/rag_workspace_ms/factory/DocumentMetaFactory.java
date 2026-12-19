@@ -9,6 +9,7 @@ import org.apache.commons.io.FilenameUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 import java.util.UUID;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -16,8 +17,8 @@ public final class DocumentMetaFactory {
 
     public static DocumentMeta newProcessingPhotoMetaInfo(UUID workspaceId, MultipartFile file) {
         String fileNameWithExtension = file.getOriginalFilename();
-        String fileName = FilenameUtils.getBaseName(fileNameWithExtension);
-        String extension = FilenameUtils.getExtension(fileNameWithExtension).toUpperCase();
+        String fileName = FilenameUtils.getName(fileNameWithExtension);
+        String extension = FilenameUtils.getExtension(fileName).toUpperCase(Locale.ROOT);
 
         return DocumentMeta.builder()
                 .originalName(fileName)
@@ -25,6 +26,7 @@ public final class DocumentMetaFactory {
                 .size(file.getSize())
                 .extension(FileExtension.valueOf(extension))
                 .status(FileProcessingStatus.PENDING)
+                .isActive(true)
                 .workspaceId(workspaceId)
                 .createdAt(LocalDateTime.now())
                 .build();

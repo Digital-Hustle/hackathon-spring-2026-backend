@@ -9,7 +9,6 @@ import org.springframework.context.annotation.Configuration;
 //  - порт 6620 - Эмбеддер (векторизация документов и текстов)
 //  - порт 6630 - LLM
 //  - порт 6640 - STT (распознование текста из аудио)
-//  API ключ для доступа к моделям, hackaton2026
 @Configuration
 public class AiConfig {
 

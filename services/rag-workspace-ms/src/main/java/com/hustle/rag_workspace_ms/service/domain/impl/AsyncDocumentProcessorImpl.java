@@ -14,7 +14,7 @@ import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.transformer.splitter.TextSplitter;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
+import com.hustle.rag_workspace_ms.service.entity.DocumentService;
 
 import java.io.InputStream;
 import java.util.HashMap;
@@ -32,12 +32,13 @@ public class AsyncDocumentProcessorImpl implements AsyncDocumentProcessor {
     private final EmbeddingModel embeddingModel;
     private final TextSplitter textSplitter;
     private final DocumentMetaService documentMetaService;
+    private final DocumentService documentService;
 
     @Async
-    public void processDocument(UUID workspaceId, DocumentMeta documentMeta, MultipartFile document) {
+    public void processDocument(UUID workspaceId, DocumentMeta documentMeta, String minioKey) {
         UUID documentId = documentMeta.getId();
 
-        try (InputStream is = document.getInputStream()) {
+        try (InputStream is = documentService.downloadDocument(minioKey)) {
             // Парсинг
             FileParser parser = fileParserFactory.getParser(documentMeta.getContentType());
             String extractedText = parser.extractText(is, documentMeta.getOriginalName());
@@ -52,6 +53,11 @@ public class AsyncDocumentProcessorImpl implements AsyncDocumentProcessor {
             );
 
             List<Document> chunks = textSplitter.split(sourceDoc);
+            if (chunks.isEmpty()) {
+                documentMetaService.updateProcessingStatus(documentId, FileProcessingStatus.FAILED,
+                        "В документе нет текста для индексации");
+                return;
+            }
 
             for (Document chunk : chunks) {
                 String chunkText = chunk.getText();
@@ -71,23 +77,13 @@ public class AsyncDocumentProcessorImpl implements AsyncDocumentProcessor {
                 );
             }
 
-            documentMetaService.update(
-                    documentMeta.getId(),
-                    documentMeta.toBuilder()
-                            .status(FileProcessingStatus.PROCESSED)
-                            .build()
-            );
+            documentMetaService.updateProcessingStatus(documentId, FileProcessingStatus.PROCESSED, null);
             log.info("Document {} processed successfully", documentId);
 
         } catch (Exception exception) {
             log.error("Processing failed for document {}", documentId, exception);
-            documentMetaService.update(
-                    documentMeta.getId(),
-                    documentMeta.toBuilder()
-                            .status(FileProcessingStatus.FAILED)
-                            .errorMessage(exception.getMessage())
-                            .build()
-            );
+            documentMetaService.updateProcessingStatus(documentId, FileProcessingStatus.FAILED,
+                    "Не удалось прочитать или проиндексировать документ");
         }
     }
 }

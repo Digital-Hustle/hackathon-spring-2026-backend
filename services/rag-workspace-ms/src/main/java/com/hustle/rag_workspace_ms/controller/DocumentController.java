@@ -23,6 +23,7 @@ public interface DocumentController {
     @PatchMapping("/{documentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void updateDocumentActivity(
+            @PathVariable UUID workspaceId,
             @PathVariable UUID documentId,
             @RequestBody UpdateDocumentActivityRq updateDocumentActivityRq
     );

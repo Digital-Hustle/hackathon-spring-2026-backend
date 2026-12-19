@@ -1,5 +1,6 @@
 package com.hustle.rag_workspace_ms.service.entity.impl;
 
+import com.hustle.rag_workspace_ms.enums.FileProcessingStatus;
 import com.hustle.rag_workspace_ms.model.entity.DocumentMeta;
 import com.hustle.rag_workspace_ms.repository.DocumentMetaRepository;
 import com.hustle.rag_workspace_ms.service.entity.DocumentMetaService;
@@ -48,8 +49,16 @@ public class DocumentMetaServiceImpl implements DocumentMetaService {
 
     @Transactional
     @Override
-    public void updateActivity(UUID id, Boolean isActive) {
-        documentMetaRepository.updateActivity(id, isActive);
+    public void updateProcessingStatus(UUID id, FileProcessingStatus status, String errorMessage) {
+        documentMetaRepository.updateProcessingStatus(id, status, errorMessage);
+    }
+
+    @Transactional
+    @Override
+    public void updateActivity(UUID workspaceId, UUID id, Boolean isActive) {
+        if (documentMetaRepository.updateActivity(workspaceId, id, isActive) == 0) {
+            throw new EntityNotFoundException();
+        }
     }
 
     @Override

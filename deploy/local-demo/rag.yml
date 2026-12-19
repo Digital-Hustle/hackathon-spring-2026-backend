@@ -1,0 +1,37 @@
+server:
+  address: 127.0.0.1
+  port: 14002
+spring:
+  application:
+    name: rag-workspace-ms
+  cloud:
+    config:
+      enabled: false
+      import-check.enabled: false
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 16MB
+  jpa:
+    open-in-view: false
+    properties.hibernate.default_schema: rag
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yml
+    default-schema: rag
+  ai:
+    openai:
+      base-url: http://127.0.0.1:11438
+      api-key: local-demo
+      chat.enabled: false
+      embedding:
+        options.model: mxbai-embed-large
+minio:
+  endpoint: http://127.0.0.1:19000
+  access-key: ${MINIO_USERNAME}
+  secret-key: ${MINIO_KEY}
+  bucket-name: ${MINIO_BUCKET}
+app:
+  ai-api:
+    url: http://127.0.0.1:11438
+    key: local-demo
+    model: qwen2:0.5b

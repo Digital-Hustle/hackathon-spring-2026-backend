@@ -1,0 +1,18 @@
+server:
+  address: 127.0.0.1
+  port: 15002
+spring:
+  application:
+    name: auth-ms
+  cloud:
+    config:
+      enabled: false
+      import-check.enabled: false
+  jpa:
+    properties.hibernate.default_schema: auth_user
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yml
+security:
+  jwt:
+    access-duration: 30
+    refresh-duration: 2

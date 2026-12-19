@@ -2,7 +2,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/event_db?currentSchema=event
     username: postgres
-    password: root
+    password: ${DB_PASSWORD}
 
   jpa:
     show-sql: true

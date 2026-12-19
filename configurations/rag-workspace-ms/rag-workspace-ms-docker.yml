@@ -2,4 +2,4 @@ spring:
   datasource:
     url: jdbc:postgresql://postgres:5432/rag_workspace_db?currentSchema=rag
     username: postgres
-    password: root
+    password: ${DB_PASSWORD}

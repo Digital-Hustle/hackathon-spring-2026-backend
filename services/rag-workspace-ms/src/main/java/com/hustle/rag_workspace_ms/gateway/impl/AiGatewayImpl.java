@@ -5,20 +5,21 @@ import com.hustle.rag_workspace_ms.dto.AiMessageDto;
 import com.hustle.rag_workspace_ms.dto.request.ChatCompletionRq;
 import com.hustle.rag_workspace_ms.dto.response.ChatCompletionRs;
 import com.hustle.rag_workspace_ms.gateway.AiGateway;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-@Slf4j
+import java.util.List;
+
 @Component
-@RequiredArgsConstructor
 public class AiGatewayImpl implements AiGateway {
 
     private final AiClient aiFeignClient;
+    private final String model;
 
-    @Value("${app.ai-api.model:gpt-oss-20b}")
-    private String model;
+    public AiGatewayImpl(AiClient aiFeignClient, @Value("${app.ai-api.model:gpt-oss-20b}") String model) {
+        this.aiFeignClient = aiFeignClient;
+        this.model = model;
+    }
 
     @Override
     public String sendMessageToModel(String chatMessages) {
@@ -30,13 +31,18 @@ public class AiGatewayImpl implements AiGateway {
 
         ChatCompletionRq chatCompletionRq = ChatCompletionRq.builder()
                 .model(model)
-                .message(aiMessageDto)
+                .messages(List.of(aiMessageDto))
                 .build();
 
         ChatCompletionRs response = aiFeignClient.completions(chatCompletionRq);
+        if (response == null || response.choices() == null || response.choices().isEmpty()
+                || response.choices().getFirst() == null) {
+            throw new IllegalStateException("AI provider returned no chat choices");
+        }
         AiMessageDto aiMessage = response.choices().getFirst().message();
-
-        log.info("received response {}", aiMessage);
+        if (aiMessage == null || aiMessage.content() == null || aiMessage.content().isBlank()) {
+            throw new IllegalStateException("AI provider returned an empty chat answer");
+        }
         return aiMessage.content();
     }
 }
