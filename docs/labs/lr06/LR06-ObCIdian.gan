@@ -1,0 +1,140 @@
+<?xml version='1.0' encoding='utf-8'?>
+<project name="ObCIdian | ЛР 06 · CPM" company="ДГТУ" webLink="" view-date="2026-12-07" view-index="0" gantt-divider-location="420" resource-divider-location="300" version="3.3.3309" locale="ru">
+  <description>Расчётная учебная модель по ИСР 07–16.12. Не является актуальным графиком релиза.</description>
+  <view zooming-state="default:6" id="gantt-chart">
+    <field id="tpd3" name="Название" width="390" order="0" />
+    <field id="tpd4" name="Начало" width="90" order="1" />
+    <field id="tpd5" name="Окончание" width="90" order="2" />
+  </view>
+  <calendars>
+    <day-types>
+      <day-type id="0" />
+      <day-type id="1" />
+      <default-week id="1" name="default" sun="1" mon="0" tue="0" wed="0" thu="0" fri="0" sat="1" />
+      <only-show-weekends value="false" />
+      <overriden-day-types />
+      <days />
+    </day-types>
+  </calendars>
+  <tasks empty-milestones="true">
+    <taskproperties>
+      <taskproperty id="tpd3" name="name" type="default" valuetype="text" />
+      <taskproperty id="tpd4" name="begindate" type="default" valuetype="date" />
+      <taskproperty id="tpd5" name="enddate" type="default" valuetype="date" />
+      <taskproperty id="tpd6" name="duration" type="default" valuetype="int" />
+      <taskproperty id="tpd7" name="completion" type="default" valuetype="int" />
+    </taskproperties>
+    <task id="1" name="01 · Настроить маршруты API Gateway в Docker" color="#a34423" meeting="false" start="2026-12-07" duration="2" complete="0" expand="true">
+      <depend id="4" type="3" difference="0" hardness="Strong" />
+      <depend id="7" type="2" difference="0" hardness="Strong" />
+    </task>
+    <task id="2" name="02 · Зафиксировать контракты и критерии приёмки MVP" color="#a34423" meeting="false" start="2026-12-07" duration="2" complete="0" expand="true">
+      <depend id="5" type="2" difference="0" hardness="Strong" />
+      <depend id="6" type="2" difference="0" hardness="Strong" />
+      <depend id="7" type="2" difference="0" hardness="Strong" />
+      <depend id="8" type="2" difference="0" hardness="Strong" />
+      <depend id="9" type="2" difference="0" hardness="Strong" />
+      <depend id="11" type="2" difference="0" hardness="Strong" />
+      <depend id="12" type="2" difference="0" hardness="Strong" />
+      <depend id="14" type="2" difference="0" hardness="Strong" />
+    </task>
+    <task id="3" name="03 · Добавить проверки web-клиента в GitHub Actions" color="#2c6579" meeting="false" start="2026-12-07" duration="2" complete="0" expand="true">
+      <depend id="15" type="2" difference="0" hardness="Strong" />
+    </task>
+    <task id="4" name="04 · Описать параметры локального запуска ObCidian" color="#2c6579" meeting="false" start="2026-12-07" duration="2" complete="0" expand="true">
+      <depend id="6" type="2" difference="0" hardness="Strong" />
+      <depend id="14" type="2" difference="0" hardness="Strong" />
+    </task>
+    <task id="5" name="05 · Доработать обработку истёкшей сессии в веб-клиенте" color="#2c6579" meeting="false" start="2026-12-09" duration="2" complete="0" expand="true">
+      <depend id="17" type="2" difference="0" hardness="Strong" />
+    </task>
+    <task id="6" name="06 · Подготовить воспроизводимые демоданные и workspace" color="#2c6579" meeting="false" start="2026-12-09" duration="2" complete="0" expand="true">
+      <depend id="20" type="2" difference="0" hardness="Strong" />
+    </task>
+    <task id="7" name="07 · Завершить RAG-чат и жизненный цикл документов" color="#a34423" meeting="false" start="2026-12-09" duration="3" complete="0" expand="true">
+      <depend id="9" type="3" difference="0" hardness="Strong" />
+      <depend id="10" type="3" difference="0" hardness="Strong" />
+      <depend id="11" type="3" difference="0" hardness="Strong" />
+      <depend id="13" type="2" difference="0" hardness="Strong" />
+      <depend id="16" type="2" difference="0" hardness="Strong" />
+    </task>
+    <task id="8" name="08 · Подготовить матрицу тестов и данные для проверки RAG" color="#a34423" meeting="false" start="2026-12-09" duration="3" complete="0" expand="true">
+      <depend id="11" type="3" difference="0" hardness="Strong" />
+      <depend id="13" type="2" difference="0" hardness="Strong" />
+      <depend id="19" type="2" difference="0" hardness="Strong" />
+    </task>
+    <task id="9" name="09 · Подключить интерфейсы источников и AI-чата к локальному API" color="#a34423" meeting="false" start="2026-12-09" duration="3" complete="0" expand="true">
+      <depend id="15" type="3" difference="0" hardness="Strong" />
+      <depend id="17" type="2" difference="0" hardness="Strong" />
+      <depend id="18" type="2" difference="0" hardness="Strong" />
+      <depend id="19" type="2" difference="0" hardness="Strong" />
+    </task>
+    <task id="10" name="10 · Покрыть индексацию и удаление источников backend-тестами" color="#2c6579" meeting="false" start="2026-12-10" duration="2" complete="0" expand="true">
+      <depend id="19" type="3" difference="0" hardness="Strong" />
+    </task>
+    <task id="11" name="11 · Проверить изоляцию рабочих пространств и сессий на стенде" color="#2c6579" meeting="false" start="2026-12-10" duration="2" complete="0" expand="true">
+      <depend id="19" type="3" difference="0" hardness="Strong" />
+    </task>
+    <task id="12" name="12 · Подготовить продуктовый и управленческий отчёты к защите" color="#2c6579" meeting="false" start="2026-12-09" duration="4" complete="0" expand="true">
+      <depend id="21" type="2" difference="0" hardness="Strong" />
+    </task>
+    <task id="13" name="13 · Замерить p95 и качество ответов ObCidian на локальной модели" color="#2c6579" meeting="false" start="2026-12-14" duration="2" complete="0" expand="true">
+      <depend id="19" type="3" difference="0" hardness="Strong" />
+    </task>
+    <task id="14" name="14 · Подключить локальный синтез речи для демонстрационного стенда" color="#2c6579" meeting="false" start="2026-12-09" duration="2" complete="0" expand="true">
+      <depend id="16" type="3" difference="0" hardness="Strong" />
+    </task>
+    <task id="15" name="15 · Добавить UI-регрессию статусов загрузки и AI-чата" color="#2c6579" meeting="false" start="2026-12-10" duration="2" complete="0" expand="true">
+      <depend id="19" type="3" difference="0" hardness="Strong" />
+    </task>
+    <task id="16" name="16 · Проверить аудио и backend CI на локальном стенде" color="#a34423" meeting="false" start="2026-12-14" duration="2" complete="0" expand="true">
+      <depend id="17" type="3" difference="0" hardness="Strong" />
+      <depend id="19" type="3" difference="0" hardness="Strong" />
+      <depend id="20" type="2" difference="0" hardness="Strong" />
+    </task>
+    <task id="17" name="17 · Довести интерфейсы workspace, заметок и аудио до демонстрации" color="#a34423" meeting="false" start="2026-12-14" duration="2" complete="0" expand="true">
+      <depend id="18" type="3" difference="0" hardness="Strong" />
+      <depend id="19" type="3" difference="0" hardness="Strong" />
+      <depend id="20" type="2" difference="0" hardness="Strong" />
+    </task>
+    <task id="18" name="18 · Подготовить краткое руководство пользователя MVP" color="#2c6579" meeting="false" start="2026-12-14" duration="2" complete="0" expand="true">
+      <depend id="21" type="2" difference="0" hardness="Strong" />
+    </task>
+    <task id="19" name="19 · Проверить сквозной сценарий workspace" color="#a34423" meeting="false" start="2026-12-14" duration="3" complete="0" expand="true">
+      <depend id="21" type="2" difference="0" hardness="Strong" />
+    </task>
+    <task id="20" name="20 · Провести репетицию защиты на чистом окружении" color="#a34423" meeting="false" start="2026-12-16" duration="1" complete="0" expand="true">
+      <depend id="21" type="2" difference="0" hardness="Strong" />
+    </task>
+    <task id="21" name="21 · Провести защиту ObCidian и сдать комплект материалов" color="#a34423" meeting="false" start="2026-12-17" duration="1" complete="0" expand="true" />
+  </tasks>
+  <resources>
+    <resource id="0" name="Берберова А." function="Default:0" contacts="" phone="" />
+    <resource id="1" name="Бучнев К." function="Default:0" contacts="" phone="" />
+    <resource id="2" name="Остроухов Т." function="Default:0" contacts="" phone="" />
+    <resource id="3" name="Семёнов Д." function="Default:0" contacts="" phone="" />
+  </resources>
+  <allocations>
+    <allocation task-id="1" resource-id="2" function="Default:0" responsible="true" load="100.0" />
+    <allocation task-id="2" resource-id="0" function="Default:0" responsible="true" load="100.0" />
+    <allocation task-id="3" resource-id="1" function="Default:0" responsible="true" load="100.0" />
+    <allocation task-id="4" resource-id="3" function="Default:0" responsible="true" load="100.0" />
+    <allocation task-id="5" resource-id="1" function="Default:0" responsible="true" load="100.0" />
+    <allocation task-id="6" resource-id="3" function="Default:0" responsible="true" load="100.0" />
+    <allocation task-id="7" resource-id="2" function="Default:0" responsible="true" load="100.0" />
+    <allocation task-id="8" resource-id="0" function="Default:0" responsible="true" load="100.0" />
+    <allocation task-id="9" resource-id="1" function="Default:0" responsible="true" load="100.0" />
+    <allocation task-id="10" resource-id="2" function="Default:0" responsible="true" load="100.0" />
+    <allocation task-id="11" resource-id="0" function="Default:0" responsible="true" load="100.0" />
+    <allocation task-id="12" resource-id="3" function="Default:0" responsible="true" load="100.0" />
+    <allocation task-id="13" resource-id="0" function="Default:0" responsible="true" load="100.0" />
+    <allocation task-id="14" resource-id="2" function="Default:0" responsible="true" load="100.0" />
+    <allocation task-id="15" resource-id="1" function="Default:0" responsible="true" load="100.0" />
+    <allocation task-id="16" resource-id="2" function="Default:0" responsible="true" load="100.0" />
+    <allocation task-id="17" resource-id="1" function="Default:0" responsible="true" load="100.0" />
+    <allocation task-id="18" resource-id="0" function="Default:0" responsible="true" load="100.0" />
+    <allocation task-id="19" resource-id="0" function="Default:0" responsible="true" load="100.0" />
+    <allocation task-id="20" resource-id="3" function="Default:0" responsible="true" load="100.0" />
+    <allocation task-id="21" resource-id="3" function="Default:0" responsible="true" load="100.0" />
+  </allocations>
+</project>
