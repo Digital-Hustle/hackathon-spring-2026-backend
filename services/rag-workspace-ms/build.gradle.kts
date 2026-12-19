@@ -77,7 +77,7 @@ val springProfile = getEnv("SPRING_PROFILES_ACTIVE", "")
 val dbHost = getEnv("DB_HOST", "localhost")
 val dbPort = getEnv("DB_PORT", "5432")
 val dbUser = getEnv("DB_USERNAME", "postgres")
-val dbPassword = getEnv("DB_PASSWORD", "root")
+val dbPassword = getEnv("DB_PASSWORD")
 val dbName = getEnv("DB_NAME", "rag_workspace_db")
 val dbSchema = getEnv("DB_SCHEMA", "rag")
 val dbDriver = getEnv("DB_DRIVER", "org.postgresql.Driver")
@@ -113,6 +113,11 @@ dependencies {
     implementation("io.minio:minio:${minioVersion}")
 
     // liquibase
+    implementation("org.liquibase:liquibase-core:$liquibaseVersion")
+
+    implementation("io.jsonwebtoken:jjwt-api:0.12.6")
+    runtimeOnly("io.jsonwebtoken:jjwt-impl:0.12.6")
+    runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.12.6")
     liquibaseRuntime("org.postgresql:postgresql:$postgresVersion")
     liquibaseRuntime("org.liquibase:liquibase-core:$liquibaseVersion")
     liquibaseRuntime("org.liquibase:liquibase-commercial:$liquibaseVersion")

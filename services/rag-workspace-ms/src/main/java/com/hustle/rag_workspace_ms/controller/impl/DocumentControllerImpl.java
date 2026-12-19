@@ -42,10 +42,10 @@ public class DocumentControllerImpl implements DocumentController {
     }
 
     @Override
-    public void updateDocumentActivity(UUID documentId, UpdateDocumentActivityRq updateDocumentActivityRq) {
+    public void updateDocumentActivity(UUID workspaceId, UUID documentId, UpdateDocumentActivityRq updateDocumentActivityRq) {
         Boolean isActive = updateDocumentActivityRq.isActive();
 
-        documentMetaService.updateActivity(documentId, isActive);
+        documentMetaService.updateActivity(workspaceId, documentId, isActive);
     }
 
     @Override

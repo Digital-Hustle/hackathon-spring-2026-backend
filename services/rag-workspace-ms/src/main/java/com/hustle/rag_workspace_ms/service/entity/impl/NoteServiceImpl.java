@@ -37,8 +37,8 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
-    public NoteRs getById(UUID id) {
-        Note note = noteRepository.findById(id)
+    public NoteRs getById(UUID workspaceId, UUID id) {
+        Note note = noteRepository.findByIdAndWorkspaceId(id, workspaceId)
                 .orElseThrow(() -> new EntityNotFoundException("Note not found: " + id));
 
         return noteMapper.toDto(note);
@@ -52,8 +52,8 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
-    public NoteRs update(UUID id, UpdateNoteRq rq) {
-        Note existing = noteRepository.findById(id)
+    public NoteRs update(UUID workspaceId, UUID id, UpdateNoteRq rq) {
+        Note existing = noteRepository.findByIdAndWorkspaceId(id, workspaceId)
                 .orElseThrow(() -> new EntityNotFoundException("Note not found: " + id));
 
         Note updated = existing.toBuilder()
@@ -66,8 +66,8 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
-    public void delete(UUID id) {
-        Note existing = noteRepository.findById(id)
+    public void delete(UUID workspaceId, UUID id) {
+        Note existing = noteRepository.findByIdAndWorkspaceId(id, workspaceId)
                 .orElseThrow(() -> new EntityNotFoundException("Note not found: " + id));
 
         noteRepository.delete(existing);

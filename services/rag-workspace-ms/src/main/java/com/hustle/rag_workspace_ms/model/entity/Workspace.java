@@ -21,6 +21,9 @@ public class Workspace {
     @Id
     private UUID id;
 
+    @Column(name = "owner_id", updatable = false)
+    private UUID ownerId;
+
     @Column(nullable = false)
     private String title;
 

@@ -19,6 +19,8 @@ repositories {
 
 extra["springCloudVersion"] = "2025.0.0"
 
+val mockitoAgent by configurations.creating
+
 dependencies {
 	// boot starters
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
@@ -60,6 +62,7 @@ dependencies {
 	implementation("io.jsonwebtoken:jjwt-jackson:0.12.6")
 
 	testImplementation("org.mockito:mockito-core:5.18.0")
+	mockitoAgent("org.mockito:mockito-core:5.18.0") { isTransitive = false }
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
 	testImplementation("org.springframework.security:spring-security-test")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -78,8 +81,10 @@ tasks.withType<Test> {
 tasks.test {
 	jvmArgs = listOf(
 		"--add-opens=java.base/java.lang=ALL-UNNAMED",
-		"--add-opens=java.base/java.util=ALL-UNNAMED",
-		"-Djdk.attach.allowAttachSelf=true"
+		"--add-opens=java.base/java.util=ALL-UNNAMED"
 	)
+	jvmArgumentProviders.add(CommandLineArgumentProvider {
+		listOf("-javaagent:${mockitoAgent.singleFile.absolutePath}")
+	})
 	useJUnitPlatform()
 }

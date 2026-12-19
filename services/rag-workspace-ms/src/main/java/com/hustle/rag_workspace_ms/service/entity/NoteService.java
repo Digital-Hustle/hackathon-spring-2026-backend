@@ -14,11 +14,11 @@ public interface NoteService {
 
     NoteRs create(CreateNoteRq rq, UUID workspaceId);
 
-    NoteRs getById(UUID id);
+    NoteRs getById(UUID workspaceId, UUID id);
 
     List<NotePreviewRs> getByWorkspaceId(UUID workspaceId);
 
-    NoteRs update(UUID id, UpdateNoteRq rq);
+    NoteRs update(UUID workspaceId, UUID id, UpdateNoteRq rq);
 
-    void delete(UUID id);
+    void delete(UUID workspaceId, UUID id);
 }

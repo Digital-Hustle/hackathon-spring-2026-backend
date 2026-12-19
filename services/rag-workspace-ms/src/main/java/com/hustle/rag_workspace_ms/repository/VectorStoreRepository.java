@@ -4,8 +4,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hustle.rag_workspace_ms.model.SearchResult;
 import com.hustle.rag_workspace_ms.model.VectorStoreChunk;
-import com.hustle.rag_workspace_ms.utils.JsonbUtils;
-import groovy.util.logging.Slf4j;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -15,11 +13,10 @@ import org.springframework.stereotype.Repository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.StringJoiner;
 
-@Slf4j
 @Repository
 @RequiredArgsConstructor
 public class VectorStoreRepository {
@@ -27,93 +24,71 @@ public class VectorStoreRepository {
     private final JdbcTemplate jdbcTemplate;
     private final EmbeddingModel embeddingModel;
 
-    private final ObjectMapper objectMapper; // внедряем
+    private final ObjectMapper objectMapper;
 
     public void saveChunk(UUID id, UUID workspaceId, String content, Map<String, Object> metadata, float[] vector) {
         try {
             String metadataJson = objectMapper.writeValueAsString(metadata);
             String sql = """
                         INSERT INTO vector_store (id, workspace_id, content, metadata, embedding)
-                        VALUES (?, ?, ?, ?::jsonb, ?)
+                        VALUES (?, ?, ?, CAST(? AS jsonb), CAST(? AS vector))
                     """;
-            jdbcTemplate.update(sql, id, workspaceId, content, metadataJson, vector);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to serialize metadata", e);
+            jdbcTemplate.update(sql, id, workspaceId, content, metadataJson, vectorToString(vector));
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Failed to serialize vector metadata", e);
         }
     }
 
     public List<VectorStoreChunk> findSimilar(String queryText, UUID workspaceId, int topK) {
-        float[] vector = embeddingModel.embed(queryText);
-
-        String sql = """
-                    SELECT id, content, metadata, (embedding <=> ?) AS distance
-                    FROM vector_store
-                    WHERE workspace_id = ?
-                    ORDER BY embedding <=> ?
-                    LIMIT ?
-                """;
-
-        return jdbcTemplate.query(sql, new Object[]{vector, workspaceId, vector, topK},
-                (rs, rowNum) -> {
-                    UUID id = rs.getObject("id", UUID.class);
-                    String content = rs.getString("content");
-                    String metadataJson = rs.getString("metadata");
-                    Map<String, Object> metadata = JsonbUtils.fromJson(metadataJson);
-                    double distance = rs.getDouble("distance");
-                    return new VectorStoreChunk(id, content, metadata, distance);
-                });
+        return searchSimilar(workspaceId, embeddingModel.embed(queryText), topK).stream()
+                .map(result -> new VectorStoreChunk(
+                        result.id(), result.content(), result.metadata(), 1 - result.score()))
+                .toList();
     }
 
+    private static final String MATCH_ACTIVE_DOCUMENT = """
+            FROM vector_store v
+            JOIN documents_meta d ON d.id::text = v.metadata->>'documentId'
+                 AND d.workspace_id = v.workspace_id
+            WHERE v.workspace_id = ? AND d.active IS TRUE AND d.status = 'PROCESSED'
+            """;
+
+    private static final String SELECT_MATCH = """
+            SELECT v.id, v.content, v.metadata,
+                1 - (v.embedding <=> CAST(? AS vector)) AS similarity_score
+            """;
+
+    private static final String ORDER_MATCH = """
+            ORDER BY v.embedding <=> CAST(? AS vector), v.id
+            LIMIT ?
+            """;
+
     public List<SearchResult> searchSimilar(UUID workspaceId, float[] queryVector, int topK) {
-        String vectorStr = vectorToString(queryVector);
-
-
-        String sql = """
-                    SELECT 
-                        id,
-                        content,
-                        metadata,
-                        1 - (embedding <=> '%s'::vector) as similarity_score
-                    FROM vector_store
-                    WHERE workspace_id = ?
-                    ORDER BY embedding <=> '%s'::vector
-                    LIMIT ?
-                """.formatted(vectorStr, vectorStr);
-
-        return jdbcTemplate.query(sql, searchResultRowMapper(), workspaceId, topK);
+        String vector = vectorToString(queryVector);
+        return jdbcTemplate.query(SELECT_MATCH + MATCH_ACTIVE_DOCUMENT + ORDER_MATCH,
+                searchResultRowMapper(), vector, workspaceId, vector, topK);
     }
 
     public List<SearchResult> searchSimilarByDocument(
             UUID workspaceId, UUID documentId, float[] queryVector, int topK
     ) {
-        String vectorStr = vectorToString(queryVector);
-
-        String sql = """
-                    SELECT 
-                        id,
-                        content,
-                        metadata,
-                        1 - (embedding <=> '%s'::vector) as similarity_score
-                    FROM vector_store
-                    WHERE workspace_id = ? AND (metadata->>'documentId')::uuid = ?
-                    ORDER BY embedding <=> '%s'::vector
-                    LIMIT ?
-                """.formatted(vectorStr, vectorStr);
-
-        return jdbcTemplate.query(sql, searchResultRowMapper(),
-                workspaceId, documentId, topK);
+        String vector = vectorToString(queryVector);
+        return jdbcTemplate.query(SELECT_MATCH + MATCH_ACTIVE_DOCUMENT + "AND d.id = ?\n" + ORDER_MATCH,
+                searchResultRowMapper(), vector, workspaceId, documentId, vector, topK);
     }
 
-    // ✅ Исправлено: Locale.US для точки вместо запятой
     private String vectorToString(float[] vector) {
-        StringBuilder sb = new StringBuilder("[");
-        for (int i = 0; i < vector.length; i++) {
-            if (i > 0) sb.append(",");
-            // ✅ Locale.US гарантирует точку как разделитель
-            sb.append(String.format(Locale.US, "%.8f", vector[i]));
+        if (vector == null || vector.length == 0) {
+            throw new IllegalArgumentException("An embedding is required");
         }
-        sb.append("]");
-        return sb.toString();
+        StringJoiner values = new StringJoiner(",", "[", "]");
+        for (float value : vector) {
+            if (!Float.isFinite(value)) {
+                throw new IllegalArgumentException("Embedding must contain only finite numbers");
+            }
+            values.add(Float.toString(value));
+        }
+        return values.toString();
     }
 
     private RowMapper<SearchResult> searchResultRowMapper() {

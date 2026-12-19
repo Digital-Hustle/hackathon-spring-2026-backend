@@ -12,7 +12,7 @@ import java.util.UUID;
 @RequestMapping("/api/v1/workspaces/{workspaceId}/note")
 public interface NoteController {
     @GetMapping("/{id}")
-    NoteRs getNoteById(@PathVariable("id") UUID id);
+    NoteRs getNoteById(@PathVariable UUID workspaceId, @PathVariable("id") UUID id);
 
     @GetMapping
     List<NotePreviewRs> getNotesByWorkspaceId(@PathVariable("workspaceId") UUID workspaceId);
@@ -21,5 +21,5 @@ public interface NoteController {
     NoteRs createNote(@RequestBody CreateNoteRq createNoteRq, @PathVariable("workspaceId") UUID workspaceId);
 
     @PutMapping("/{id}")
-    NoteRs updateNoteById(@PathVariable("id") UUID id, @RequestBody UpdateNoteRq updateNoteRq);
+    NoteRs updateNoteById(@PathVariable UUID workspaceId, @PathVariable("id") UUID id, @RequestBody UpdateNoteRq updateNoteRq);
 }

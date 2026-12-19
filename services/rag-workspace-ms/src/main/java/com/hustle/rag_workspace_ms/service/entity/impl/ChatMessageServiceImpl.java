@@ -1,8 +1,6 @@
 package com.hustle.rag_workspace_ms.service.entity.impl;
 
-import com.hustle.rag_workspace_ms.enums.ChatRole;
 import com.hustle.rag_workspace_ms.factory.ChatMessageFactory;
-import com.hustle.rag_workspace_ms.model.AiMessage;
 import com.hustle.rag_workspace_ms.model.RagQueryRequest;
 import com.hustle.rag_workspace_ms.model.RagQueryResponse;
 import com.hustle.rag_workspace_ms.model.entity.Message;
@@ -15,8 +13,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.UUID;
 
 
@@ -38,6 +36,7 @@ public class ChatMessageServiceImpl implements ChatMessageService {
         return chatMessageRepository.findAllByWorkspaceId(workspaceId, sortedPageable);
     }
 
+    @Transactional
     @Override
     public Message sendNew(UUID workspaceId, String content) {
 
@@ -49,20 +48,7 @@ public class ChatMessageServiceImpl implements ChatMessageService {
 
         Message savedMessage = chatMessageRepository.save(message);
 
-        List<Message> chatMessages = chatMessageRepository.findAllByWorkspaceId(workspaceId);
-        List<AiMessage> aiMessages = chatMessages.stream()
-                .map(msg -> AiMessage.builder()
-                        .role(msg.getOwnedByUser()
-                                ? ChatRole.USER.toString().toLowerCase()
-                                : ChatRole.ASSISTANT.toString().toLowerCase())
-                        .content(msg.getContent())
-                        .build())
-                .toList();
-
-//        String aiResponse = aiGateway.sendMessageToModel(aiMessages);
-        String aiResponseText = ragQueryResponse.answer();
-
-        Message aiMessage = ChatMessageFactory.newAiChatMessage(workspaceId, aiResponseText);
+        Message aiMessage = ChatMessageFactory.newAiChatMessage(workspaceId, ragQueryResponse.answer());
 
         chatMessageRepository.save(aiMessage);
         return savedMessage;

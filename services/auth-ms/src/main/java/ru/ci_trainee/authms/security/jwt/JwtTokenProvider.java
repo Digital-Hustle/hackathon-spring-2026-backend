@@ -42,6 +42,7 @@ public class JwtTokenProvider {
         Claims claims = Jwts.claims()
                 .subject(user.getUsername())
                 .add("id", user.getId())
+                .add("token_use", "access")
                 .build();
         Instant validity = Instant.now()
                 .plus(jwtProperties.getAccessDuration(), ChronoUnit.MINUTES);
@@ -56,6 +57,7 @@ public class JwtTokenProvider {
         Claims claims = Jwts.claims()
                 .subject(username)
                 .add("id", userId)
+                .add("token_use", "refresh")
                 .build();
         Instant validity = Instant.now()
                 .plus(jwtProperties.getRefreshDuration(), ChronoUnit.DAYS);
@@ -68,7 +70,9 @@ public class JwtTokenProvider {
 
     @SneakyThrows
     public JwtRs refreshUserTokens(String refreshToken) {
-        if (!isValid(refreshToken)) throw new InvalidTokenException("Refresh token is expired");
+        if (!isValid(refreshToken) || !"refresh".equals(getClaims(refreshToken).get("token_use", String.class))) {
+            throw new InvalidTokenException("Invalid refresh token");
+        }
 
         UUID userId = getId(refreshToken);
         User user = userService.getUser(userId);

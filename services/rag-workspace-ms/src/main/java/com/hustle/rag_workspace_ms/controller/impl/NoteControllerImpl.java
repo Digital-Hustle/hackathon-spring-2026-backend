@@ -20,8 +20,8 @@ public class NoteControllerImpl implements NoteController {
     private final NoteService noteService;
 
     @Override
-    public NoteRs getNoteById(UUID id) {
-        return noteService.getById(id);
+    public NoteRs getNoteById(UUID workspaceId, UUID id) {
+        return noteService.getById(workspaceId, id);
     }
 
     @Override
@@ -35,7 +35,7 @@ public class NoteControllerImpl implements NoteController {
     }
 
     @Override
-    public NoteRs updateNoteById(UUID id, UpdateNoteRq updateNoteRq) {
-        return noteService.update(id, updateNoteRq);
+    public NoteRs updateNoteById(UUID workspaceId, UUID id, UpdateNoteRq updateNoteRq) {
+        return noteService.update(workspaceId, id, updateNoteRq);
     }
 }

@@ -8,24 +8,26 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.web.bind.annotation.RequestAttribute;
+
 import java.util.UUID;
 
 @RequestMapping("/api/v1/workspaces")
 public interface WorkspaceController {
 
     @GetMapping
-    WorkspacesRs getAll(Pageable pageable);
+    WorkspacesRs getAll(@RequestAttribute("workspaceOwnerId") UUID ownerId, Pageable pageable);
 
     @PostMapping
-    WorkspaceDto create();
+    WorkspaceDto create(@RequestAttribute("workspaceOwnerId") UUID ownerId);
 
     @GetMapping("/{id}")
-    WorkspaceDto getById(@PathVariable UUID id);
+    WorkspaceDto getById(@RequestAttribute("workspaceOwnerId") UUID ownerId, @PathVariable UUID id);
 
     @PutMapping("/{id}")
-    WorkspaceDto update(@PathVariable UUID id, @RequestBody UpdateWorkspaceRq updateWorkspaceRq);
+    WorkspaceDto update(@RequestAttribute("workspaceOwnerId") UUID ownerId, @PathVariable UUID id, @RequestBody UpdateWorkspaceRq updateWorkspaceRq);
 
     @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void updateFavourite(@PathVariable UUID id, @RequestBody UpdateWorkspaceFavouriteRq updateWorkspaceFavouriteRq);
+    void updateFavourite(@RequestAttribute("workspaceOwnerId") UUID ownerId, @PathVariable UUID id, @RequestBody UpdateWorkspaceFavouriteRq updateWorkspaceFavouriteRq);
 }

@@ -6,8 +6,8 @@ Content-Type: application/json
 
 {
   "username": "Pasha10",
-  "password": "root",
-  "passwordConfirmation": "root"
+  "password": "{{demo_password}}",
+  "passwordConfirmation": "{{demo_password}}"
 }
 
 ### POST login
@@ -16,7 +16,7 @@ Content-Type: application/json
 
 {
   "username": "Pasha4",
-  "password": "root"
+  "password": "{{demo_password}}"
 }
 
 > {%

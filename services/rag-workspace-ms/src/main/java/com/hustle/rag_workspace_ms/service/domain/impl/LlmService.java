@@ -17,7 +17,10 @@ public class LlmService {
     private final AiGateway aiGateway;
 
     public String generateAnswer(String question, List<SearchResult> context) {
-        log.info("Generating answer for question with {} context chunks", context.size());
+        if (context.isEmpty()) {
+            return "В активных источниках нет подходящего контекста для ответа.";
+        }
+        log.debug("Generating answer with {} context chunks", context.size());
 
         String contextText = context.stream()
                 .map(SearchResult::content)
@@ -25,7 +28,7 @@ public class LlmService {
 
         String prompt = buildPrompt(question, contextText);
 
-        return generateWithLlm(prompt);
+        return aiGateway.sendMessageToModel(prompt);
     }
 
     private String buildPrompt(String question, String context) {
@@ -40,14 +43,5 @@ public class LlmService {
                 
                 ОТВЕТ (используй только информацию из контекста):
                 """.formatted(context, question);
-    }
-
-    private String generateWithLlm(String prompt) {
-        // TODO: Интеграция с LLM API
-        // Пример для YandexGPT:
-        // return yandexGptService.complete(prompt);
-        aiGateway.sendMessageToModel(prompt);
-
-        return "[Заглушка] Ответ будет сгенерирован LLM. Контекст: " + prompt.substring(0, 200) + "...";
     }
 }

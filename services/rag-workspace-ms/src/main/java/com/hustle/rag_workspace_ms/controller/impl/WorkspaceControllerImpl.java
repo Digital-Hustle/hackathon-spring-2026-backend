@@ -13,6 +13,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.RestController;
 
+import org.springframework.web.bind.annotation.RequestAttribute;
+
 import java.util.UUID;
 
 // TODO
@@ -31,8 +33,8 @@ public class WorkspaceControllerImpl implements WorkspaceController {
     private final WorkspaceMapper workSpaceMapper;
 
     @Override
-    public WorkspacesRs getAll(Pageable pageable) {
-        Page<Workspace> workspacePage = workspaceService.getAll(pageable);
+    public WorkspacesRs getAll(@RequestAttribute("workspaceOwnerId") UUID ownerId, Pageable pageable) {
+        Page<Workspace> workspacePage = workspaceService.getAll(ownerId, pageable);
 
         return WorkspacesRs.builder()
                 .workspacesPage(workSpaceMapper.convert(workspacePage))
@@ -40,30 +42,30 @@ public class WorkspaceControllerImpl implements WorkspaceController {
     }
 
     @Override
-    public WorkspaceDto create() {
-        Workspace workspace = workspaceService.createDefault();
+    public WorkspaceDto create(@RequestAttribute("workspaceOwnerId") UUID ownerId) {
+        Workspace workspace = workspaceService.createDefault(ownerId);
 
         return workSpaceMapper.convert(workspace);
     }
 
     @Override
-    public WorkspaceDto getById(UUID id) {
-        Workspace workspace = workspaceService.getById(id);
+    public WorkspaceDto getById(@RequestAttribute("workspaceOwnerId") UUID ownerId, UUID id) {
+        Workspace workspace = workspaceService.getById(id, ownerId);
 
         return workSpaceMapper.convert(workspace);
     }
 
     @Override
-    public WorkspaceDto update(UUID id, UpdateWorkspaceRq updateWorkspaceRq) {
+    public WorkspaceDto update(@RequestAttribute("workspaceOwnerId") UUID ownerId, UUID id, UpdateWorkspaceRq updateWorkspaceRq) {
         Workspace workspace = workSpaceMapper.convert(updateWorkspaceRq);
-        Workspace updatedWorkspace = workspaceService.update(id, workspace);
+        Workspace updatedWorkspace = workspaceService.update(id, ownerId, workspace);
 
         return workSpaceMapper.convert(updatedWorkspace);
     }
 
     @Override
-    public void updateFavourite(UUID id, UpdateWorkspaceFavouriteRq updateWorkspaceFavouriteRq) {
+    public void updateFavourite(@RequestAttribute("workspaceOwnerId") UUID ownerId, UUID id, UpdateWorkspaceFavouriteRq updateWorkspaceFavouriteRq) {
         Boolean isFavourite = updateWorkspaceFavouriteRq.isFavourite();
-        workspaceService.updateFavourite(id, isFavourite);
+        workspaceService.updateFavourite(id, ownerId, isFavourite);
     }
 }

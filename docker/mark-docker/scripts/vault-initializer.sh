@@ -2,15 +2,15 @@
 #set -e
 
 export VAULT_ADDR="http://$VAULT_DEV_LISTEN_ADDRESS"
-export VAULT_TOKEN="$VAULT_DEV_ROOT_TOKEN_ID"
+export VAULT_TOKEN="${VAULT_TOKEN:?Set VAULT_TOKEN}"
 
 # Включаем KV v2 secrets engine если ещё не включен
 #echo "Настройка Vault..."
 #vault secrets enable -path=secret kv-v2 || echo "Secrets engine already started"
 
-SECRET_KEY_VALUE=c29tZV9yYW5kb21fQW5kX1ZFRUVFUllfbGFyZ2VfJGVjcmV0X0tFWQ==
+SECRET_KEY_VALUE="${SERVICE_JWT_SECRET:?Set SERVICE_JWT_SECRET}"
 DB_USERNAME_VALUE=postgres
-DB_PASSWORD_VALUE=root
+DB_PASSWORD_VALUE="${DB_PASSWORD:?Set DB_PASSWORD}"
 
 # Создаём секреты
 echo "Creating secrets..."
@@ -25,8 +25,8 @@ vault kv put secret/profile-ms \
   DB_USERNAME="$DB_USERNAME_VALUE" \
   DB_PASSWORD="$DB_PASSWORD_VALUE" \
   MINIO_URL="http://localhost:9000" \
-  MINIO_ACCESS_KEY="admin" \
-  MINIO_SECRET_KEY="root1234" \
+  MINIO_ACCESS_KEY="${MINIO_USERNAME:?Set MINIO_USERNAME}" \
+  MINIO_SECRET_KEY="${MINIO_KEY:?Set MINIO_KEY}" \
   MINIO_BUCKET="profile-photos"
 
 vault kv put secret/gateway-server \

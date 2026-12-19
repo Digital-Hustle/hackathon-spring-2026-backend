@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: auth-ms-ci
+  cloud:
+    config:
+      enabled: false
+      import-check.enabled: false
+  jpa:
+    properties.hibernate.default_schema: auth_user
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yml
+    default-schema: auth_user
+security:
+  jwt:
+    access-duration: 30
+    refresh-duration: 2

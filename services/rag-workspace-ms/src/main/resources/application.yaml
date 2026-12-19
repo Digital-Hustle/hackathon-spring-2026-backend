@@ -9,7 +9,7 @@
 
   ai:
     openai:
-      api-key: hackaton2026
+      api-key: ${OBCIDIAN_EXTERNAL_EMBEDDING_API_KEY}
       base-url: https://hackai.centrinvest.ru:6620
       embedding:
         options:
@@ -32,4 +32,4 @@ app:
   ai-api:
     model: gpt-oss-20b
     url: https://hackai.centrinvest.ru:6630
-    key: hackaton2026
+    key: ${OBCIDIAN_EXTERNAL_CHAT_API_KEY}

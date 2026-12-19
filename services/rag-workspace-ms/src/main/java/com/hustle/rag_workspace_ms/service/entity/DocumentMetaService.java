@@ -1,6 +1,7 @@
 package com.hustle.rag_workspace_ms.service.entity;
 
 
+import com.hustle.rag_workspace_ms.enums.FileProcessingStatus;
 import com.hustle.rag_workspace_ms.model.entity.DocumentMeta;
 
 import java.util.List;
@@ -16,7 +17,9 @@ public interface DocumentMetaService {
 
     DocumentMeta update(UUID id, DocumentMeta photoMetaInfo);
 
-    void updateActivity(UUID id, Boolean isActive);
+    void updateProcessingStatus(UUID id, FileProcessingStatus status, String errorMessage);
+
+    void updateActivity(UUID workspaceId, UUID id, Boolean isActive);
 
     void delete(UUID id);
 

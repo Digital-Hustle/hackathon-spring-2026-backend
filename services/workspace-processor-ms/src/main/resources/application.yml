@@ -24,9 +24,9 @@ logging:
 yandex:
   gpt:
     api:
-      key: ""
+      key: ${YANDEX_API_KEY:}
   tts:
-    iam-token: ""
+    iam-token: ${YANDEX_IAM_TOKEN:}
     folder-id: ""
 
 services:
@@ -35,8 +35,8 @@ services:
 
 minio:
   endpoint: http://localhost:9000
-  access-key: admin
-  secret-key: root1234
+  access-key: ${MINIO_USERNAME}
+  secret-key: ${MINIO_KEY}
   bucket-name: workspace-processor-ms
 
 app:
